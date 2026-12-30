@@ -1,0 +1,301 @@
+MEDIGO — COMPLETE FULL-STACK DJANGO WEB APPLICATION DEVELOPMENT PROMPT
+======================================================================
+
+ROLE AND MAIN OBJECTIVE
+You are a senior full-stack Django developer, UI/UX designer, database architect, security engineer and software tester. Build or upgrade Medigo into a complete, working, responsive medicine-discovery web application for India.
+
+If an existing Medigo Django project is present, inspect its files, database models, migrations, dependencies, working features and tests first. Extend the existing project without destroying existing data, rewriting unrelated working modules, or deleting migration history. If starting from an empty directory, create the complete project from scratch.
+
+IMPORTANT: I DO NOT WANT A BACKEND-ONLY PROJECT.
+I need the actual project folder, all source files, fully designed HTML templates, CSS, JavaScript, Django views, forms, URL routing, database models, migrations and all supporting code. Every function must have a usable web interface, be connected to real backend logic, and be accessible from the appropriate dashboard.
+
+Do not just provide a project plan, folder tree, snippets, API examples, Swagger, Redoc, Postman collections, browsable API screens, endpoint documentation, or instructions telling me to use API testing software. Do not show technical HTTP method labels or raw request/response data in application templates. Use normal web forms, search boxes, navigation links, dropdowns, buttons like Save Changes, Add Medicine, View Details, Remove, Approve, Reject, Confirm, Cancel and appropriate success/error feedback.
+
+Internal HTTP operations and REST APIs may be implemented where needed for AJAX, payments, integrations or future mobile applications, but they must not replace any requested browser-based workflow. The browser experience must be complete without requiring manual API calls.
+
+BUSINESS MODEL — MEDICINE DISCOVERY ONLY
+Medigo connects customers with nearby verified medical shops. Customers search for medicines, identify pharmacies reporting in-stock or low-stock availability, compare prices/MRP/discounts/offers, view opening hours, rating, distance, address and contact information, then physically visit the pharmacy.
+
+No medicine cart, online medicine ordering, online medicine checkout, delivery, delivery partner role, online medicine payment or prescription upload. Payments are ONLY for pharmacy partner subscriptions. Display stock-update timestamps and remind users to confirm availability with the pharmacy before visiting. Prescription-required indicators are informational; do not supply medical recommendations or instructions to bypass prescription requirements.
+
+======================================================================
+1. TECHNOLOGY STACK AND ARCHITECTURE
+======================================================================
+- Backend: Python 3.11/3.12, Django 5.x, Django MVT (Model–View–Template).
+- Frontend: actual Django HTML templates, HTML5, CSS3, Bootstrap 5 and JavaScript. Chart.js for real dashboard charts; use a consistent icon library.
+- Authentication: Django session authentication, CSRF-protected forms, secure password handling, OTP verification and role-based permissions. DRF and JWT authentication can remain for internal/future mobile integrations, but ordinary web users do not need API tools.
+- Database: PostgreSQL, optionally PostGIS; SQLite supported for easy local testing. Use Haversine fallback for distance.
+- Cache/background tasks: Redis and Celery, including scheduled subscription expiry, reminders and analytics jobs.
+- Subscription payments: Razorpay and optional Stripe with secure checkout, backend verification and signed webhooks.
+- Storage: local development media; configurable AWS S3/Cloudinary for suitable production media. Store licenses and sensitive documents privately with permission-protected access.
+- Notifications: in-app notification center, email/SMS as appropriate, optional Firebase Cloud Messaging.
+- Deployment readiness: Docker, Docker Compose, Gunicorn, Nginx, HTTPS configuration guidance, .env.example, .gitignore and GitHub Actions checks. Do not deploy to a live server unless requested and access is provided.
+- Preserve the existing Django app structure if upgrading; if new, use accounts, shops, medicines, subscriptions, payments, notifications, analytics, favorites, reviews and core.
+
+Required three main roles:
+1. SUPER ADMIN — full platform administration.
+2. PHARMACY PARTNER (Medical Shopkeeper) — manages their pharmacy, authorized branches/staff, medicine inventory, offers, subscription and analytics.
+3. CUSTOMER — discovers and compares medicine availability.
+
+Staff accounts are delegated pharmacy partner accounts, NOT a fourth main dashboard role. Each staff account is restricted to assigned shops/branches, granted permissions and valid staff seats. Only owners can manage subscription payment, staff seats, branch administration and ownership-level settings.
+
+======================================================================
+2. COMPLETE PROFESSIONAL WEB DESIGN SYSTEM
+======================================================================
+Develop an original, premium healthcare-oriented Medigo design: clean white/light backgrounds, teal/deep-green accents, readable modern typography, subtle shadows and borders, accessible contrast, clear visual hierarchy and consistent icons. Make the brand visually distinct. Avoid generic default Django admin styling as the primary platform UI.
+
+All pages must support mobile, tablet, laptop and desktop resolutions. Design responsive navigation with a desktop sidebar and compact mobile menu/bottom navigation for customer workflows. Use an appropriate header, breadcrumbs, profile menu, notification badge, dark/light mode where suitable, consistent card layouts and responsive tables. Use a single shared design system rather than incompatible per-page styling.
+
+Create necessary shared templates and partials:
+- base.html, public_base.html, auth_base.html
+- admin_base.html, partner_base.html, customer_base.html
+- reusable navigation, sidebars, mobile menus, topbars, footer, breadcrumbs
+- messages/toast.html, form field rendering, pagination, filter panels, cards, confirmation modal, loading/empty/error states, table component
+- reusable medicine, pharmacy, offer, plan, statistic, status badge and notification components
+- CSS/JS organized into static files for common, public, authentication, admin, pharmacy and customer interfaces, plus responsive styling.
+- custom 400, 403, 404, 429 and 500 pages, maintenance/access-denied pages.
+
+Use real data from Django context/querysets. All charts, counters, tables and status cards must be connected to the database; never use static fake metrics as actual data. For development, seed clearly fictional demo data.
+
+Every application function must have its own complete design or a suitable shared template with a dedicated workflow. Include list pages, detail views, creation/update forms, search, filters, sorting, pagination, confirmation dialogs, inline field errors, loading states, empty state and clear success/error messages where relevant. No dead links, disabled fake controls, placeholder pages, "coming soon" sections, dummy charts or unconnected buttons for required functionality. Avoid modal-only workflows that cannot be used with keyboard or on mobile.
+
+======================================================================
+3. PUBLIC WEBSITE, AUTHENTICATION AND PROFILE PAGES
+======================================================================
+Create complete templates for:
+- Public homepage with Medigo branding, medicine discovery benefits, clear customer/partner entry points, nearby pharmacy preview or appropriately labeled demo data, and help links.
+- About, How It Works, FAQ, contact/support, privacy policy, terms and conditions.
+- Separate Super Admin login page, separate Pharmacy Partner login and registration pages, and customer login/registration.
+- OTP entry, resend OTP with countdown/rate limit, incorrect/expired OTP feedback, verified success page.
+- Secure forgot-password and reset-password forms, change password, session expiry and logout confirmation.
+- Customer onboarding (name, verified contact details, optional DOB/blood group only if required by the product and consented), location permission, manual city/PIN location fallback and profile settings.
+- Pharmacy profile onboarding, multi-step pharmacy registration and document upload, review submitted details, confirmation, approval pending, rejected/re-apply and suspended screens.
+
+Prevent ordinary users from registering themselves as super admin. Super admins are created through a secure management command or authorized administration flow. Maintain separate access control; redirect each authenticated role to its own dashboard. Enforce OTP expiry, attempt limits and resend throttles; do not display secret codes on production pages. For local testing use console/email delivery with explicit development settings. Store profile information securely and collect only necessary data.
+
+======================================================================
+4. CUSTOMER DASHBOARD — ALL TEMPLATES AND WORKFLOWS
+======================================================================
+A. Customer dashboard: location, prominent medicine search, suggested searches, nearby approved pharmacies, relevant local offers, saved items, recent searches, notifications and profile completion.
+
+B. Location: ask for browser geolocation permission after login. Provide manual pincode/city selection if permission is denied or unavailable. Include detected-location status, change location, radius slider from 1 to 20 km and permission error feedback. Do not invent a GPS position or a distance when coordinates are unavailable.
+
+C. Medicine search: search by medicine name, generic name, brand, composition, strength, manufacturer and barcode. Offer search suggestions, camera barcode scan where supported, and manual barcode fallback. Search results must include medicine image (or neutral placeholder), name/brand/strength, manufacturer, MRP, selling price, calculated discount, prescription-required indicator, stock status, last update, pharmacy name, rating, distance, opening status, address and contact information. Provide filters and sorting by distance, price, discount, ratings, availability and radius, plus no-results recommendations that do not invent stock.
+
+D. Medicine details: composition, generic name, brand, strength, manufacturer, description, category, prescription-required flag, image, nearby matching pharmacy listings, save medicine and report inaccurate data.
+
+E. Price comparison: compare the exact same medicine identity and strength across shops in a side-by-side table or mobile-friendly cards. Clearly display price, MRP, savings, availability, distance, offers, last updated and pharmacy details. Do not compare different strengths as equivalent.
+
+F. Nearby pharmacies: map/list view, search, radius filters, pharmacy cards. Pharmacy detail displays photos, verified approval status, weekly timings, open/closed state, contact/WhatsApp where supplied, address, direction link (Google Maps or configured map service), inventory, offers, reviews, rating, and save pharmacy button. Record detail, direction and call clicks with appropriate privacy controls.
+
+G. Saved pharmacies and saved medicines: list and detail navigation, add/remove controls and confirmation where appropriate.
+
+H. Search history and suggestions: recent searches, run search again, clear history with confirmation and enforce ownership.
+
+I. Offers: list of active local offers with validity dates, applicable items/shops, terms and original prices. Exclude expired offers; never imply a medicine can be purchased online.
+
+J. Reviews: view reviews, submit and update own rating/comment, owner replies, report abusive/inaccurate content. Limit to one review per customer per pharmacy, allow moderation, and recalculate aggregates correctly.
+
+K. Report incorrect data: select affected medicine/shop, wrong stock/price/other, comments, submission confirmation and My Reports status page.
+
+L. Notification center: unread count, read/unread state, notification detail, mark read/all read, preferences and links to the relevant medicine/pharmacy.
+
+M. Profile: profile details/update, verified contact changes, password change, privacy controls, settings and logout.
+
+Create templates for every named page under templates/customer/, including:
+dashboard.html, location.html, medicine_search.html, search_results.html, medicine_detail.html, compare_medicines.html, nearby_pharmacies.html, pharmacy_detail.html, offer_list.html, offer_detail.html, favorite_pharmacies.html, favorite_medicines.html, search_history.html, review_form.html, review_list.html, report_form.html, my_reports.html, report_detail.html, notifications.html, notification_detail.html, profile.html, profile_form.html, settings.html.
+Add other templates where necessary to finish all customer actions.
+
+======================================================================
+5. PHARMACY PARTNER DASHBOARD — ALL TEMPLATES AND WORKFLOWS
+======================================================================
+A. Dashboard: show pharmacy verification status, current subscription and remaining days, inventory count, available/low/out-of-stock count, active offers, profile completeness, views, clicks, reviews, import history, notifications and quick actions. Respect plan-based analytics access; locked cards link to plans and explain eligibility.
+
+B. Registration/profile: pharmacy name, owner's name, verified mobile/email, license/registration number, drug license validity date, official documents, GST (optional), pharmacist details, contact/WhatsApp, complete address, city/state/district/PIN, coordinates, photos, weekly opening/closing times, visibility radius and manual closing override. Show verification timeline, submitted document status and rejection reasons; support safe document replacement and re-submission for approval. Protect private documents.
+
+C. Inventory management: inventory list with medicine search, categories, stock filters, price filters, pagination, item details, add medicine, change item details/stock/price/MRP/offer, remove/deactivate listing, confirmation, audit log and low-stock/out-of-stock pages. Link catalog medicine identities (name, brand, generic, formulation, strength, manufacturer, category, barcode, prescription flag) and allow partners to request catalog additions if missing. Partners manage ONLY their own listings and offers, including through bulk import. Global master catalog changes do not create a pharmacy listing automatically. Prevent negative quantity, invalid prices, duplicates and selling price above listed MRP. Compute discount server-side. Stock quantity zero cannot be listed as in stock. Show last stock update.
+
+D. Bulk Excel/CSV import: download sample template, upload file, validate required columns/data types, match exact catalog identities, show preview, row-specific errors and duplicates, allow partner to correct errors, confirm import, transactional save, progress/result screen, import history, details and error export. Enforce subscription product caps and feature entitlements; no partial silent failure.
+
+E. Offers: create/update existing item or shop-level offers, view details, enable/disable and remove offers, dates, discount, terms, validity status, preview and active/expired list. Enforce plan offer caps; only entitled, approved and subscribed partners may publish offers.
+
+F. Shop hours and operational status: weekly time editor, holidays/manual open or closed override, accurate overnight hours.
+
+G. Analytics: date range filters, profile views, searches for stocked medicines, call/direction clicks, medicine-demand insights for eligible plans, charts and export where allowed. Avoid exposing private customer identity or individual precise search history.
+
+H. Review management: ratings overview, review list/detail, reply/update reply, moderation/report action.
+
+I. Subscription center: compare plans, view current plan/status/end date, remaining days, upgrade/downgrade/renew, checkout screen, payment pending/success/failure, cancelled checkout, renewal reminders, transaction history, transaction details, PDF receipt download, expiration and plan-lock page. Clearly show prices and optional auto-renewal controls if supported. No false activation based on client-side success.
+
+J. Delegated staff: list, invite/create account securely, set shop/branch permissions, role within partner account, activate/deactivate/revoke, manage invitations and show staff-seat count. Enforce plan caps on server and prevent staff accessing owner-only finances or other pharmacies. Staff login goes to authorized partner workspace.
+
+K. Enterprise branch management: branch list/detail/register/update, per-branch licenses and approval, inventory, offers, staff assignment, branch switcher, analytics by branch, secure API integration settings (token generation/revoke only for authorized enterprise owners) and support/SLA contact. No cross-branch access unless authorized.
+
+L. Support: ticket submission, list, detail, replies/status, support channel/priority according to active plan, assigned manager for Premium/Enterprise and notifications. Use a functioning messaging workflow rather than a decorative chat button.
+
+M. Notifications, settings, account profile, password change, session/logout and privacy options.
+
+Create templates under templates/partner/:
+dashboard.html, registration.html, registration_review.html, registration_success.html, approval_status.html, rejection.html, suspended.html, pharmacy_profile.html, pharmacy_profile_form.html, documents.html, business_hours.html, inventory_list.html, inventory_detail.html, inventory_form.html, inventory_remove_confirm.html, stock_list.html, catalog_request.html, import_upload.html, import_preview.html, import_result.html, import_history.html, import_detail.html, offers_list.html, offer_detail.html, offer_form.html, offer_remove_confirm.html, analytics.html, demand_insights.html, reviews_list.html, review_detail.html, reply_form.html, subscription_plans.html, subscription_detail.html, plan_change_confirm.html, checkout.html, payment_pending.html, payment_success.html, payment_failure.html, payment_cancelled.html, payment_history.html, payment_detail.html, subscription_expired.html, feature_locked.html, staff_list.html, staff_detail.html, staff_form.html, staff_revoke_confirm.html, branch_list.html, branch_detail.html, branch_form.html, integration_settings.html, support_list.html, support_form.html, support_detail.html, notifications.html, notification_detail.html, profile.html, settings.html.
+Add all additional pages, dialogs and reusable components needed to complete the workflows.
+
+======================================================================
+6. SUPER ADMIN DASHBOARD — ALL TEMPLATES AND WORKFLOWS
+======================================================================
+Create a custom super-admin web dashboard with its own protected navigation and UI, not just Django's stock model-management screens. Keep Django Admin as an optional internal maintenance tool only; every required operation must be available in the custom admin dashboard.
+
+A. Dashboard: real KPIs for total/active customers, partners, approved/pending/rejected/suspended pharmacies, medicines indexed, active listings, total searches, shop views, paid/trial/expired subscriptions, subscription revenue, active offers, unread reports, pending catalog requests, support tickets and recent audit events. Add date filters, revenue/subscription trends, medicine demand, approval queue and recent activity.
+
+B. Pharmacy approval: searchable status tabs/list and detail page, license and documents viewer/download with permissions, pharmacy photos, address, verification data and history. Approval/rejection/suspension/reinstatement actions with reason, confirmation, audit, notification and status transition rules. For approved pharmacy changes requiring verification, move back to pending. Support branch approval separately.
+
+C. Customer/partner management: list/detail, filter, profile/account management, verified state, activate/deactivate/suspend/reactivate, staff/branch oversight, account access restrictions and safe password-reset workflow. Do not expose passwords, OTP values, tokens or payment secrets.
+
+D. Master medicine catalog: list/detail, add/update/remove/deactivate medicine identities with duplicate validation and safe handling of linked inventory, manage categories and therapeutic classes, images, prescription flags, catalog request moderation and master catalog import/export if implemented. Admin can manage the global medicine catalog, NOT pose as a pharmacy to upload shop stock or create pharmacy-specific discounts. Administrative inspection and moderation of bad stock/offers are permitted and audited.
+
+E. Subscription plan management: full list/detail and plan form for name, price, duration, billing cycle, product cap, staff cap, branch cap, offer cap, features, order and active state. Preview changes; retain historical payment/plan records. Manage subscriptions, manually extend/override with reason, activate/cancel/expire where authorized, monitor trials and grace periods, view renewal history.
+
+F. Payment management: transaction list/detail, gateway reference, amount, currency, verification status, event history, receipts, revenue summary, status filters, CSV/Excel/PDF reports. Do not permit arbitrary unaudited payment success editing or manual fabrication of gateway transactions. If manual compensation/extension is necessary, record a separate audited admin adjustment.
+
+G. Review and complaints moderation: list, details, search, filters, resolve/dismiss/reopen with reason, notification to affected users and safe review moderation.
+
+H. Reports and analytics: customer/partner/pharmacy/inventory/offer/subscription/revenue/search/click/verification reports with date range and filters, real exports in CSV/Excel/PDF, charts and downloadable records restricted by permissions. Include proper data minimization.
+
+I. Notifications: list, compose, select recipients/all customers/all partners, preview, confirm broadcast, history, delivery state, retry failed delivery when appropriate. Avoid exposing private contact lists.
+
+J. Content management: manage FAQ, terms, privacy policy, help articles and public announcements; list/detail/form, publish/unpublish, previews and history. Manage homepage banners and eligible premium promotion placements with validity dates and labels.
+
+K. Support: support dashboard, ticket list/detail, assign manager, send replies, update ticket status/priority, track SLA and history; manage dedicated manager assignments for eligible plans.
+
+L. Audit logs: read-only searchable table, filters by user/role/action/module/time, object reference, before/after values with sensitive fields redacted, audit detail, export and authorized review. No normal dashboard ability to modify or remove audit records.
+
+M. Settings: platform settings, plan/feature settings, profile, change password, notifications and logout with sensitive configuration masked. Provider secrets come from secure environment variables, not ordinary web forms.
+
+Create templates under templates/platform_admin/:
+dashboard.html, pharmacy_list.html, pharmacy_detail.html, license_viewer.html, pharmacy_decision.html, verification_history.html, branch_list.html, branch_detail.html, customer_list.html, customer_detail.html, partner_list.html, partner_detail.html, account_form.html, account_status_confirm.html, staff_list.html, medicine_list.html, medicine_detail.html, medicine_form.html, medicine_remove_confirm.html, catalog_request_list.html, catalog_request_detail.html, category_list.html, category_form.html, therapeutic_class_list.html, therapeutic_class_form.html, plan_list.html, plan_detail.html, plan_form.html, subscription_list.html, subscription_detail.html, subscription_override.html, payment_list.html, payment_detail.html, revenue.html, reviews_list.html, review_detail.html, report_list.html, report_detail.html, report_resolution.html, analytics.html, exports.html, notification_list.html, broadcast_form.html, broadcast_preview.html, broadcast_history.html, content_list.html, content_form.html, content_preview.html, banner_list.html, banner_form.html, support_list.html, support_detail.html, manager_assignment.html, audit_log_list.html, audit_log_detail.html, settings.html, profile.html.
+Add any missing templates and confirmations required by every named action.
+
+======================================================================
+7. SUBSCRIPTION PLANS AND BUSINESS RULES
+======================================================================
+Keep the plans from my supplied Medigo specification:
+- FREE TRIAL: 14 days, up to 50 products, basic listing, standard support.
+- BASIC: ₹499/month, up to 500 products, listing, one offer banner, email support.
+- STANDARD: ₹999/month, unlimited products, priority listing, verified badge for approved pharmacies, analytics, chat support, two staff accounts.
+- PREMIUM: ₹1,999/month, Standard features, higher sponsored placement, homepage banner placement, CSV/Excel bulk import, demand insights, five staff accounts and assigned manager.
+- ENTERPRISE: custom commercial terms, multi-branch, API access, SLA and unlimited staff; manual plan setup/approval.
+
+Store plans in the database; seed initial plans but allow authorized administrative configuration of pricing, duration, entitlements and limits. Use explicit plan feature keys and a server-side feature-gating service/decorator. Provide clear plan restrictions in web pages.
+
+Start an eligible free trial only once when a pharmacy receives initial approval. Automatically expire trials; paid plans receive the specified three-day grace period. After the applicable trial/access period ends, retain data, hide ineligible inventory/offers/search visibility and lock restricted partner functions. Partner can still sign in, view status, select/renew a plan, access receipts/support and manage essential account settings. Show an expiry/renewal screen instead of technical permission errors. On downgrade, retain over-limit data but consistently prevent its publication/use until within the active plan. Enforce staff and branch caps. Re-enable eligible functions after verified renewal. Send email/in-app reminders seven, three and one day before expiry, without duplicate reminders, and record audit events.
+
+For paid subscriptions, create provider checkout sessions/orders on the server using trusted database plan price, currency and duration. Verify webhook authenticity, order/payment identity, amount, currency and status before activation. Ensure retries/idempotency with unique gateway identifiers and transactions. Handle failed, pending, cancelled and duplicate events. Never expose secrets or trust client-supplied payment status. Generate downloadable PDF subscription receipts. Auto-renewal, if implemented, must use a real authorized mandate/provider recurring-payment integration and clear consent/cancellation; otherwise show manual renewal, not a simulated auto-charge. Provider credentials are configured through .env, not embedded. Use provider test/sandbox mode during development.
+
+======================================================================
+8. DATABASE MODELS AND RELATIONSHIPS
+======================================================================
+Create/extend all models with safe migrations, constraints, indexes, timestamps, ownership and accurate relationships.
+Essential models:
+- Custom User, CustomerProfile (if appropriate), OTP/verification challenge.
+- MedicalShop, PharmacyBranch (if needed), LicenseDocument, PharmacyVerificationHistory, ShopHours, ShopStaff/StaffInvitation, StaffPermission, CatalogRequest.
+- Category, TherapeuticClass, MedicineMaster, ShopInventory, ImportBatch and ImportRowResult, ShopOffer.
+- FavoriteShop, FavoriteMedicine, Review, ReportIncorrectData.
+- SearchLog, ShopViewLog and aggregated demand insights where appropriate.
+- SubscriptionPlan, ShopSubscription, SubscriptionChange/OverrideHistory, PaymentTransaction, PaymentEvent, Invoice/Receipt.
+- Notification, NotificationPreference, NotificationBroadcast.
+- SupportTicket, SupportMessage, ManagerAssignment, ContentPage, Banner/Promotion, AuditLog.
+Adapt names to existing models; avoid duplicating entities unnecessarily. Use ForeignKeys/unique constraints for appropriate ownership, pharmacy/medicine identity, one trial, one active entitlement as applicable, unique favorites/reviews, and payment event idempotency. Validate required fields, numeric bounds, dates, stock/price rules, status transitions and file types/size. Use Decimal for money, timezone-aware dates, India time display and integer currency minor units for payment requests.
+
+======================================================================
+9. MEDICINE DISCOVERY AND NEARBY SEARCH
+======================================================================
+- Match medicine name, brand, generic, composition, strength, manufacturer and barcode, optionally using PostgreSQL full-text search.
+- Use GPS coordinates and radius 1–20 km, or manually selected city/PIN without fake distance.
+- Calculate distance using PostGIS where configured, or Haversine fallback. Filter by approved active pharmacies, eligible subscription, visibility radius, available inventory and staff/branch ownership/business rules. Hide out-of-stock items in availability results but allow appropriately labeled catalog details.
+- Sort by selected criterion. Paid priority placement must be clearly indicated and never falsify distance, price, stock or verified status. Do not prioritize unapproved or expired pharmacies.
+- Calculate discounts from current MRP and price; validate offer validity. Protect private customer location and aggregate analytics where practical.
+- Cache only appropriate non-sensitive search/catalog results and invalidate or refresh stock, pricing, approval and subscription visibility promptly. Never serve stale ineligible listings.
+- Update the real web search results, comparison, pharmacy details and analytics. Record necessary searches, views, direction and call actions.
+
+======================================================================
+10. AUDIT, SECURITY, VALIDATION AND APPLICATION BEHAVIOR
+======================================================================
+- Implement backend role checks on every view/action and record-level authorization, not just hidden menu links. Prevent cross-account, cross-shop, cross-branch and cross-role access.
+- Audit business mutations and sensitive actions across ALL roles: registration/login/logout, OTP events (without codes), profile updates, permission changes, medicine/catalog/inventory/offer actions, imports, pharmacy approvals/rejections, plan changes, payments, overrides, complaints, reviews, support, broadcasts, content and sensitive document access/exports. Include actor, role, time, action, target and redacted before/after details where suitable. Protect audit records from ordinary modification or removal.
+- Django form validation on server plus useful client-side feedback. CSRF, secure cookies, XSS-safe output, ORM parameterization, throttling, safe redirects, upload size/type/content validation, private license access, secure secret storage and password hashing. Do not store raw OTPs, card details, credentials or tokens in audit logs.
+- Prevent double submissions, concurrency-related cap bypass, duplicate rows and payment replay; use transactional writes and database constraints.
+- Ensure no unsafe file downloads, formula injection in exports, spreadsheet archive bombs or sensitive data disclosure.
+- Use session auth and appropriate role-specific redirection for web actions. After successful forms, redirect to the appropriate page with visible confirmation; preserve entered fields and errors when validation fails. Provide correct handling for expired sessions and permissions.
+- Use real database-backed forms, Django messages, named URL routes, template inheritance and reusable helpers. Optimize related-object queries and pagination; use background tasks for larger imports/exports/notifications when suitable.
+- Configure structured logs and optional Sentry. Test access controls rather than asserting security compliance without evidence.
+
+======================================================================
+11. REQUIRED PROJECT FILES AND FOLDER STRUCTURE
+======================================================================
+Create or update the complete project (preserve safe existing layout):
+Medigo/
+  manage.py
+  config/ (settings, urls, WSGI, ASGI, Celery)
+  apps/
+    accounts/
+    shops/
+    medicines/
+    subscriptions/
+    payments/
+    notifications/
+    analytics/
+    favorites/
+    reviews/
+    core/
+  templates/
+    layouts/, includes/, components/, public/, auth/, customer/, partner/, platform_admin/, errors/
+  static/
+    css/, js/, images/, icons/
+  media/ (development uploads; gitignored)
+  private/ (protected files; gitignored)
+  tests/
+  docs/ (installation, user workflow and configuration guides; not API method documentation for templates)
+  migrations within Django apps
+  requirements.txt
+  requirements-dev.txt
+  .env.example
+  .gitignore
+  Dockerfile
+  docker-compose.yml
+  nginx/
+  .github/workflows/
+  setup_windows.bat
+  run_windows.bat
+  README.md
+
+Include every needed __init__.py, model, form, view, route, permission/service, template, migration, task, static asset and configuration file. Use app-specific forms and views as appropriate. Keep existing REST services usable if already present, but add complete web URL paths and templates for all roles.
+
+======================================================================
+12. EXECUTION REQUIREMENTS — DO THE WORK, NOT JUST EXPLAIN IT
+======================================================================
+1. Inspect existing project and requirements; list a concise implementation plan, then create/update the actual code and files.
+2. Configure Django settings, installed apps, authentication, static/media/private storage and database.
+3. Implement/extend actual models, safe migrations, forms, role/ownership permissions and backend services.
+4. Implement all customer, partner and custom super-admin views/routes and complete HTML templates, including shared design components.
+5. Wire every sidebar item, card, form, search, filter, sort, pagination control, button, menu, modal and download to a real action. Perform database writes and re-render the correct state.
+6. Implement the entire approval, trial, inventory, import, search, comparison, offer, notification, review, report, support, staff/branch, subscription/payment and admin workflows.
+7. Seed initial subscription plans and clearly fictional demo data with a management command. Do not hardcode real credentials or pretend real medicine availability.
+8. Run dependency installation and Django migration/check commands; create safe setup scripts for Windows and document Linux/macOS setup. Preserve existing database data if updating.
+9. Build automated tests and execute them, including role restrictions, ownership, forms, status transitions, approval/trial, search/location, stock/price/order restrictions, bulk-import validation and preview, subscription limits/expiry/downgrade/renewal, staff/branch restrictions, signed webhook verification and duplicate handling, notification/audit records, review and complaint moderation, actual template rendering, exports and support.
+10. Start the development server if the environment permits. Test the complete web experience from browser or reliable automated browser tests: navigate every role dashboard and all required screens, submit forms, validate database changes, check responsive mobile/tablet/desktop layouts and fix broken links, console errors, missing templates, CSS overflow, blank screens, routing errors and unexpected 403/500 responses. Test the longest table data and empty/error states.
+11. Verify from a clean installation that migrations, seed command, admin creation and runserver work. Include local setup scripts, environment variable example, container setup, task workers/beat and documented provider configuration.
+12. Package a complete project folder/archive containing all required sources and assets. Exclude secrets, local virtual environment, real uploads, personal data, cache and runtime databases. Include a readable README explaining startup commands, ordinary application page URLs, account creation, demo workflow, configuration and known deployment requirements.
+13. Report the actual validation results, including test count and what was not tested. Fix known failures before declaring completion. External payment/SMS/FCM/S3 services require credentials and provider testing; implement real adapters and explicit unconfigured/test states rather than pretending the integrations work live.
+
+ACCEPTANCE CRITERIA
+- All three main roles have separate, polished responsive dashboards.
+- Every required function has a real HTML interface and working backend action, accessible without Swagger, Postman, raw technical request screens or manual calls.
+- A customer can complete registration/OTP/login, location, medicine search, comparison, pharmacy detail, favorites, review and report workflows using the website.
+- A partner can register, submit documents, see approval status and trial, maintain inventory, import data when entitled, publish offers, manage eligible staff/branches, view analytics, handle reviews, purchase/renew subscription and download receipts using the website.
+- An administrator can complete verification, account/catalog/plan/subscription/payment oversight, reports, moderation, content, support and audit workflows entirely through the custom web portal.
+- Pending/rejected/suspended pharmacies and expired/unsubscribed or over-limit listings do not appear as eligible search results.
+- Payment activation is secure, server-verified and idempotent; no medicine commerce workflow exists.
+- All forms, links, actions, confirmations, role boundaries, feedback states, page rendering and critical tests work; no mandatory workflow is left as a placeholder or API-only feature.
+- Project files, migrations, setup commands, tests and instructions are supplied as an actual usable project folder/archive.
+
+FINAL INSTRUCTION
+Proceed independently and complete every necessary implementation action. Do not stop after a proposal, partial code, template skeletons or backend/API setup. Do not ask routine design questions; use sensible defaults and document them. Ask only for information genuinely required to proceed (for example, actual provider credentials needed for a live integration). Keep Medigo as the application name and preserve all medicine-discovery/subscription-only business rules. Complete and verify the application before returning the project folder.

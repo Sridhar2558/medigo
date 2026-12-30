@@ -1,0 +1,1 @@
+{% extends 'layouts/base.html' %}{% block content %}{% include 'includes/heading.html' %}<div class="card-grid">{% for offer in offers %}{% include 'components/offer_card.html' %}{% empty %}<div class="panel empty">No current local offers.</div>{% endfor %}</div>{% endblock %}

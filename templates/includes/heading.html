@@ -1,0 +1,1 @@
+<div class="heading"><div><div class="eyebrow">MEDIGO</div><h1>{{ title }}</h1>{% if description %}<p>{{ description }}</p>{% endif %}</div>{% if actions %}<div class="action-group">{% for label,href in actions %}<a href="{{ href }}" class="btn {% if not forloop.first %}btn-secondary{% endif %}">{{ label }}</a>{% endfor %}</div>{% endif %}</div>

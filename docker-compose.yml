@@ -1,0 +1,64 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medigo
+      POSTGRES_USER: medigo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U medigo"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7-alpine
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DB_NAME: medigo
+      DB_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - media:/app/media
+      - private:/app/private
+      - static:/app/staticfiles
+    command: sh -c "python manage.py migrate && python manage.py seed_medigo && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      DB_NAME: medigo
+      DB_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [web,redis]
+    command: celery -A config worker -l INFO
+  beat:
+    build: .
+    env_file: .env
+    environment:
+      DB_NAME: medigo
+      DB_HOST: db
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [worker]
+    command: celery -A config beat -l INFO --schedule=/tmp/celerybeat-schedule
+  nginx:
+    image: nginx:alpine
+    ports: ["127.0.0.1:8080:80"]
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - media:/app/media:ro
+      - static:/app/staticfiles:ro
+    depends_on: [web]
+volumes:
+  database:
+  media:
+  private:
+  static:
