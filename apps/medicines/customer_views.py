@@ -12,10 +12,8 @@ from apps.favorites.models import *
 from apps.reviews.models import *
 from apps.accounts.models import User
 def matched(q):
-    if not q: return MedicineMaster.objects.filter(active=True)
-    criteria=Q()
-    for field in ('name','brand','generic','composition','strength','manufacturer','barcode'): criteria |= Q(**{field+'__icontains':q})
-    return MedicineMaster.objects.filter(criteria,active=True)
+    from apps.medicines.catalog_views import catalog_query
+    return catalog_query(q)
 @role('customer')
 def search(request):
     q=request.GET.get('q','').strip()[:200]
@@ -123,6 +121,8 @@ def report(request):
     form=model_form(ReportIncorrectData,['shop','medicine','kind','comment','review'])(request.POST or None,initial={'shop':request.GET.get('shop'),'medicine':request.GET.get('medicine'),'review':request.GET.get('review')})
     form.fields['shop'].queryset=MedicalShop.objects.filter(pk__in=[s.pk for s in local_shops(request.user)])
     form.fields['medicine'].queryset=MedicineMaster.objects.filter(active=True)
+    form.fields['medicine'].widget=forms.NumberInput(attrs={'min':1})
+    form.fields['medicine'].help_text='Enter the Medigo medicine ID from its detail page, if applicable.'
     form.fields['review'].queryset=Review.objects.filter(visible=True,shop__in=form.fields['shop'].queryset)
     def save(f):
         r=f.save(commit=False);r.user=request.user;r.save();audit(request.user,'report_created',r.pk)

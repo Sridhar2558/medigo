@@ -12,6 +12,8 @@ class PaymentTransaction(models.Model):
     order_id=models.CharField(max_length=150,unique=True)
     payment_id=models.CharField(max_length=150,unique=True,null=True,blank=True)
     status=models.CharField(max_length=20,default='pending')
+    gateway_mode=models.CharField(max_length=8,default='unknown',choices=[('test','Test'),('live','Live'),('unknown','Legacy / unknown')])
+    paid_at=models.DateTimeField(null=True,blank=True)
     created=models.DateTimeField(auto_now_add=True)
     @property
     def rupees(self): return f'{self.amount/100:.2f}'

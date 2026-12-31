@@ -64,7 +64,7 @@ def account_toggle(request,pk):
 def staff(request):
     return table(request,'Delegated staff',['User','Pharmacy','Inventory','Offers','Reviews','Active'],[([s.user.username,s.shop.name,s.inventory,s.offers,s.reviews,s.active],[link('Account','admin-account',s.user_id)]) for s in ShopStaff.objects.all()])
 REGISTRY={
-'medicines':(MedicineMaster,['name','brand','generic','composition','strength','formulation','manufacturer','barcode','category','therapeutic_class','description','prescription_required','image','active'],['name','strength','manufacturer','active'],'Medicine catalog'),
+'medicines':(MedicineMaster,['name','brand','generic','composition','strength','formulation','manufacturer','barcode','pack_size','medicine_type','reference_price','category','therapeutic_class','description','prescription_required','image','active'],['name','strength','manufacturer','active'],'Medicine catalog'),
 'categories':(Category,['name'],['name'],'Categories'),
 'classes':(TherapeuticClass,['name'],['name'],'Therapeutic classes'),
 'plans':(SubscriptionPlan,['code','name','description','price','duration','products','staff','branches','offers','analytics','bulk_import','demand','api_access','active'],['name','price','duration','products','staff','active'],'Subscription plans'),
@@ -72,6 +72,9 @@ REGISTRY={
 'banners':(Banner,['title','body','starts','ends','active'],['title','starts','ends','active'],'Homepage announcements')}
 @role('admin')
 def registry(request,kind):
+    if kind=='medicines':
+        from apps.medicines.catalog_views import render_catalog
+        return render_catalog(request,'admin')
     model,fields,cols,title=REGISTRY[kind]
     return table(request,title,[x.replace('_',' ').title() for x in cols],[([getattr(o,c) for c in cols],[link('Edit','admin-record-edit',kind,o.pk)]) for o in model.objects.all()],actions=[link('Add record','admin-record-add',kind)])
 @role('admin')
@@ -115,7 +118,7 @@ def subscription_edit(request,pk=None):
     return form_page(request,'Audited subscription adjustment',f,save,'admin-subscriptions','This does not create a payment or receipt.')
 @role('admin')
 def payments(request):
-    return table(request,'Payment transactions',['Order','Pharmacy','Plan','Amount (₹)','Status','Date'],[([t.order_id,t.shop.name,t.plan_name,t.rupees,t.status,t.created],[link('Details','partner-payment',t.pk)]+([link('Receipt','receipt',t.pk)] if t.status=='paid' else [])) for t in PaymentTransaction.objects.all().order_by('-created')])
+    return table(request,'Payment transactions',['Order','Pharmacy','Plan','Amount (₹)','Mode','Status','Date'],[([t.order_id,t.shop.name,t.plan_name,t.rupees,t.get_gateway_mode_display(),t.status,t.created],[link('Details','partner-payment',t.pk)]+([link('Receipt','receipt',t.pk)] if t.status=='paid' else [])) for t in PaymentTransaction.objects.all().order_by('-created')])
 @role('admin')
 def inventory(request):
     return table(request,'Inventory oversight',['Pharmacy','Medicine','Quantity','Price','Active'],[([i.shop.name,str(i.medicine),i.quantity,i.price,i.active],[link('Moderate','admin-inventory-moderate',i.pk)]) for i in ShopInventory.objects.select_related('shop','medicine')])
@@ -176,7 +179,7 @@ def audit_list(request):
     return table(request,'Audit log',['Time','Actor','Role','Action','Target','Detail'],[([a.created,a.actor or 'System',a.role,a.action,a.target,a.detail],[]) for a in AuditLog.objects.select_related('actor').order_by('-created')],actions=[link('Export audit CSV','admin-export','audit','csv')])
 def report_data(kind):
     if kind=='audit': return ['Time','Role','Action','Target'],[[str(a.created),a.role,a.action,a.target] for a in AuditLog.objects.order_by('-created')]
-    if kind=='payments': return ['Order','Plan','INR','Status','Date'],[[t.order_id,t.plan_name,t.rupees,t.status,str(t.created)] for t in PaymentTransaction.objects.all()]
+    if kind=='payments': return ['Order','Plan','INR','Mode','Status','Date'],[[t.order_id,t.plan_name,t.rupees,t.get_gateway_mode_display(),t.status,str(t.created)] for t in PaymentTransaction.objects.all()]
     if kind=='shops': return ['Pharmacy','City','Status'],[[s.name,s.city,s.status] for s in MedicalShop.objects.all()]
     if kind=='inventory': return ['Shop','Medicine','Quantity','MRP','Price'],[[i.shop.name,str(i.medicine),i.quantity,float(i.mrp),float(i.price)] for i in ShopInventory.objects.select_related('shop','medicine')]
     if kind=='subscriptions':return ['Shop','Plan','Ends','Active'],[[s.shop.name,s.plan.name,str(s.ends),s.eligible] for s in ShopSubscription.objects.all()]

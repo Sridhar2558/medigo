@@ -1,0 +1,14 @@
+{% extends 'layouts/base.html' %}
+{% block content %}{% include 'includes/heading.html' %}
+<section class="panel">
+ <h2>{{ medicine.name }}</h2>
+ <p class="muted">{{ medicine.manufacturer }} · {{ medicine.pack_size }}</p>
+ <p class="alert warning">Raw imported source data — not clinically verified. Do not publish the clinical text or use it for prescribing until it has been reviewed.</p>
+ {% for record in page %}
+  <details class="panel" open><summary>Original dataset ID {{ record.source_id }}</summary>
+  <dl class="detail-grid">{% for key,value in record.data.items %}<dt>{{ key }}</dt><dd>{{ value|default:"Not supplied" }}</dd>{% endfor %}</dl></details>
+ {% empty %}<p>No imported source records. This is a manually maintained catalog entry.</p>{% endfor %}
+ {% include 'includes/pager.html' %}
+ <a href="{% url 'admin-medicines' %}" class="btn btn-secondary">Back to catalog</a>
+</section>
+{% endblock %}

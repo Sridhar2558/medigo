@@ -109,14 +109,31 @@ def inventory_edit(request,pk=None):
     shop,r=shop_or_redirect(request,'inventory',active=True)
     if r:return r
     obj=get_object_or_404(ShopInventory,shop=shop,pk=pk) if pk else None
-    form=model_form(ShopInventory,['medicine','quantity','mrp','price','low_threshold','active'])(request.POST or None,instance=obj)
-    form.fields['medicine'].queryset=MedicineMaster.objects.filter(active=True)
+    if not obj and request.method=='GET' and not request.GET.get('medicine'):
+        from apps.medicines.catalog_views import render_catalog
+        return render_catalog(request,'add')
+    selected = obj.medicine_id if obj else (request.POST.get('medicine') if request.method=='POST' else request.GET.get('medicine'))
+    try:
+        selected = int(selected)
+        if not 0 < selected <= 2147483647: raise ValueError
+    except (ValueError,TypeError):
+        selected = None
+    choices = MedicineMaster.objects.filter(pk=selected)
+    if not obj:
+        choices=choices.filter(active=True,discontinued=False)
+        if request.method=='GET' and not choices.exists():
+            messages.warning(request,'Select an active medicine from the catalog.')
+            return redirect('partner-inventory-add')
+    form=model_form(ShopInventory,['medicine','quantity','mrp','price','low_threshold','active'])(request.POST or None,instance=obj,initial={'medicine':selected})
+    form.fields['medicine'].queryset=choices
     if obj: form.fields['medicine'].disabled=True
+    form.fields['medicine'].help_text='Select the exact pack from the central catalog. Enter actual pharmacy prices below.'
     def save(f):
         MedicalShop.objects.select_for_update().get(pk=shop.pk)
         s=entitlement(shop)
         if not s: raise ValidationError('Subscription expired.')
         item=f.save(commit=False);item.shop=shop
+        if item.active and not item.medicine.active: raise ValidationError('This medicine is inactive; deactivate the listing instead.')
         cap=term(s,'products')
         if item.active and cap is not None and shop.inventory.filter(active=True).exclude(pk=item.pk).count()>=cap: raise ValidationError('Your active product limit has been reached.')
         item.full_clean();item.save();audit(request.user,'inventory_updated' if obj else 'inventory_added',item.pk)

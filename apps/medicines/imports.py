@@ -65,7 +65,8 @@ def sample(request):
 def catalog_ids(request):
     shop,r=shop_or_redirect(request,'inventory',feature='bulk_import')
     if r:return r
-    return table(request,'Medicine catalog IDs',['Medicine ID','Medicine','Strength','Manufacturer'],[([m.pk,m.name,m.strength,m.manufacturer],[]) for m in MedicineMaster.objects.filter(active=True)])
+    from apps.medicines.catalog_views import render_catalog
+    return render_catalog(request,'ids')
 @role('partner')
 def upload(request):
     shop,r=shop_or_redirect(request,'inventory',feature='bulk_import')

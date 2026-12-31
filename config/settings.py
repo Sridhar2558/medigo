@@ -42,6 +42,8 @@ SMS_WEBHOOK_TOKEN=os.getenv('SMS_WEBHOOK_TOKEN','')
 RAZORPAY_KEY_ID=os.getenv('RAZORPAY_KEY_ID','')
 RAZORPAY_KEY_SECRET=os.getenv('RAZORPAY_KEY_SECRET','')
 RAZORPAY_WEBHOOK_SECRET=os.getenv('RAZORPAY_WEBHOOK_SECRET','')
+# Optional trusted CA file for environments with a managed TLS proxy. Never disable verification.
+RAZORPAY_CA_BUNDLE=os.getenv('RAZORPAY_CA_BUNDLE','')
 CELERY_BROKER_URL=os.getenv('REDIS_URL','redis://localhost:6379/0')
 CELERY_BEAT_SCHEDULE={'subscription-reminders':{'task':'apps.subscriptions.tasks.maintain_subscriptions','schedule':3600}}
 DATA_UPLOAD_MAX_MEMORY_SIZE=6*1024*1024

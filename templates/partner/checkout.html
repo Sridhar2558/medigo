@@ -1,1 +1,18 @@
-{% extends 'layouts/base.html' %}{% block content %}{% include 'includes/heading.html' %}<div class="panel narrow"><h2>{{ plan.name }}</h2><p>{{ plan.duration }} days of subscription access.</p><strong class="plan-price">₹{{ plan.price }}</strong><p>Manual renewal. This payment is for pharmacy subscription access only.</p>{% if configured %}<form method="post">{% csrf_token %}<button class="btn">Continue to secure payment</button></form>{% else %}<div class="alert warning">Razorpay is not configured. No money will be charged and no subscription will be activated.</div>{% endif %}<a href="{% url 'partner-subscription' %}">Back to plans</a></div>{% endblock %}
+{% extends 'layouts/base.html' %}
+{% block content %}
+{% include 'includes/heading.html' %}
+<div class="panel narrow">
+  {% if configured and gateway_mode == 'test' %}<div class="alert warning"><strong>Razorpay Test Mode.</strong> No real money is charged. Use test payment details only.</div>{% endif %}
+  <h2>{{ plan.name }}</h2>
+  <p>{{ plan.duration }} days of subscription access.</p>
+  <strong class="plan-price">₹{{ plan.price }}</strong>
+  <p>Manual renewal. This payment is for pharmacy subscription access only.</p>
+  <div class="detail-grid"><dt>Payment provider</dt><dd>Razorpay</dd><dt>Currency</dt><dd>INR</dd><dt>Total</dt><dd>₹{{ plan.price }}</dd></div>
+  {% if configured %}
+  <form method="post">{% csrf_token %}<button class="btn">Continue to secure payment</button></form>
+  {% else %}
+  <div class="alert warning">Razorpay is not configured. Run the project’s Configure Razorpay command to add the API keys. No money will be charged and no subscription will be activated.</div>
+  {% endif %}
+  <p><a class="text-link" href="{% url 'partner-subscription' %}">Back to plans</a></p>
+</div>
+{% endblock %}

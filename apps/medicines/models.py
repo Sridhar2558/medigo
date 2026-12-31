@@ -15,7 +15,7 @@ class MedicineMaster(models.Model):
     brand=models.CharField(max_length=100,blank=True)
     generic=models.CharField(max_length=150,blank=True)
     composition=models.CharField(max_length=250,blank=True)
-    strength=models.CharField(max_length=80)
+    strength=models.CharField(max_length=80,blank=True)
     formulation=models.CharField(max_length=80,blank=True)
     manufacturer=models.CharField(max_length=150)
     barcode=models.CharField(max_length=100,blank=True,db_index=True)
@@ -25,8 +25,22 @@ class MedicineMaster(models.Model):
     prescription_required=models.BooleanField(default=False)
     image=models.ImageField(upload_to='medicines/',blank=True)
     active=models.BooleanField(default=True)
-    class Meta: constraints=[models.UniqueConstraint(fields=['name','brand','strength','manufacturer','formulation'],name='unique_medicine_identity')]
-    def __str__(self): return f'{self.name} {self.strength} · {self.manufacturer}'
+    pack_size=models.CharField(max_length=120,blank=True)
+    medicine_type=models.CharField(max_length=60,blank=True)
+    reference_price=models.DecimalField(max_digits=10,decimal_places=2,null=True,blank=True,validators=[MinValueValidator(Decimal('0.01'))])
+    discontinued=models.BooleanField(default=False)
+    source_key=models.CharField(max_length=64,null=True,blank=True,unique=True,editable=False)
+    class Meta:
+        constraints=[models.UniqueConstraint(fields=['name','brand','strength','manufacturer','formulation','pack_size','composition'],condition=models.Q(source_key__isnull=True),name='unique_manual_medicine_identity'),models.CheckConstraint(condition=models.Q(discontinued=False)|models.Q(active=False),name='discontinued_medicine_inactive')]
+    def __str__(self):
+        return ' · '.join(s for s in (self.name,self.strength,self.manufacturer,self.pack_size) if s)
+
+class MedicineSourceRecord(models.Model):
+    # Original dataset IDs are not Medigo catalog primary keys.
+    source_id=models.PositiveIntegerField(primary_key=True)
+    medicine=models.ForeignKey(MedicineMaster,on_delete=models.PROTECT,related_name='source_records')
+    data=models.JSONField()
+    imported=models.DateTimeField(auto_now_add=True)
 class ShopInventory(models.Model):
     shop=models.ForeignKey(MedicalShop,on_delete=models.CASCADE,related_name='inventory')
     medicine=models.ForeignKey(MedicineMaster,on_delete=models.PROTECT,related_name='listings')

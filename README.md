@@ -5,6 +5,15 @@ Medigo helps customers find nearby verified pharmacies, compare pharmacy-reporte
 
 This source archive includes a runnable local development implementation, not a deployed or independently security-certified production service. See `docs/validation.md` for the exact checks performed and known gaps.
 
+## Updating an existing Medigo installation — Razorpay popup hotfix
+If the Razorpay bank authentication window opens blank, copy the three updated source files listed in `docs/razorpay.md` to the corresponding existing folders, restart Django, and press Ctrl+F5. Keep your existing .env and database. No migration is required for the popup fix. Follow the troubleshooting section to check the response header and capture gateway failure codes.
+
+## Import the central medicine catalog
+The supplied 253,973-row CSV is included in `data/`. After applying migrations, run
+`python manage.py import_medicine_catalog` (or `import_medicines.bat` on Windows).
+For upgrades, preserve your existing database and .env. See [catalog import instructions](docs/medicine_catalog.md).
+The catalog does not create shop stock or verify medical claims.
+
 ## Quick start — Windows (recommended)
 1. Extract the ZIP; open the **Medigo** folder.
 2. Install Python 3.11 or 3.12.
@@ -86,6 +95,21 @@ Premium/Enterprise partners can open **Excel import → Catalog IDs**, download 
 
 Use a real ID shown in your database catalog, not the text above. A preview validates exact catalog identity, duplicate IDs, bounded integer stock, decimal price, active medicine and price rules. Confirmation is transactional. Invalid previews are not imported; error CSV is available. Maximum 5,000 rows and 2 MB upload.
 
+## Razorpay payment setup (updated)
+
+The updated checkout supports a real server-created Razorpay Order, Standard Checkout, signed browser confirmation, captured-payment verification through the API, signed webhooks and a manual payment-status check. Test mode works on localhost without a webhook. A successful redirect alone never activates a plan.
+
+1. Run setup_windows.bat for a fresh installation. If upgrading, preserve your current .env and database, then run python manage.py migrate.
+2. Run **configure_razorpay.bat** (or python manage.py configure_razorpay inside the virtual environment).
+3. Enter your Razorpay Key ID and Key Secret; the secret entry is hidden and written only to the ignored .env. Leave webhook secret blank for local testing.
+4. Optionally run python manage.py check_razorpay to check API authentication without creating an order or payment.
+5. Restart run_windows.bat. Sign in as an approved Pharmacy Partner, open Subscription Center, choose a paid plan, and use Razorpay Checkout. Test Mode must be clearly shown when using test keys.
+6. For uncertain or interrupted payments, open Payments & Receipts → View → Check payment status. Activate the plan only after a verified captured payment.
+
+Use Razorpay's official test payment details. Do not enter real card details in a test transaction. Configure automatic capture in the Razorpay dashboard. Downloadable test receipts are labelled as test transactions; test receipts are excluded from the admin live-receipt metric.
+
+See docs/razorpay.md for the complete workflow, webhook configuration, and security notes. The archive deliberately excludes secret keys and .env, including the values provided in chat. Rotate any key secret that has been shared before using production credentials.
+
 ## Configuration and deployment
 Read `docs/configuration.md` before deploying. SQLite is convenient for local testing; PostgreSQL plus Redis and Celery is intended for multi-user use. Never deploy with the example secret, DEBUG enabled, development media URLs, or insecure SMS adapter. The Docker Compose setup is provided for local staging; configure TLS, backups, monitoring, legal content, and provider credentials before public use.
 
@@ -96,6 +120,8 @@ python manage.py makemigrations --check --dry-run
 python manage.py test tests
 python manage.py seed_medigo
 python manage.py maintain_medigo
+python manage.py configure_razorpay
+python manage.py check_razorpay
 celery -A config worker -l INFO
 celery -A config beat -l INFO
 ```

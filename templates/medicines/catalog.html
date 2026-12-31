@@ -1,0 +1,30 @@
+{% extends 'layouts/base.html' %}
+{% block content %}
+{% include 'includes/heading.html' %}
+<section class="panel">
+  <p class="muted">{% if mode == 'admin' %}Manage the central reference catalog. Source records are archived separately; this is not pharmacy inventory.{% elif mode == 'add' %}Find the exact medicine and pack, then enter your pharmacy's actual stock, MRP and selling price.{% elif mode == 'ids' %}Use the Medigo ID (not the original dataset ID) when uploading inventory.{% else %}Explore medicine names and compositions. The catalog does not guarantee pharmacy stock or a current price.{% endif %}</p>
+  <div class="table-toolbar">
+    <form method="get" class="search-inline" role="search">
+      <input name="q" value="{{ q }}" placeholder="Name, salt, brand, manufacturer or ID" aria-label="Search medicine catalog">
+      {% if mode == 'admin' %}<select name="status" aria-label="Catalog status">
+        <option value="" {% if not status %}selected{% endif %}>All statuses</option>
+        <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+        <option value="discontinued" {% if status == 'discontinued' %}selected{% endif %}>Discontinued</option>
+        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>{% endif %}
+      <button class="btn">Search</button>
+    </form>
+    <span class="muted">{{ page.paginator.count }} matching medicines</span>
+  </div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Medigo ID</th><th>Medicine</th><th>Composition</th><th>Manufacturer</th><th>Pack size</th><th>Reference price (₹)</th>{% if mode == 'admin' %}<th>Status</th>{% endif %}<th>Actions</th></tr></thead>
+    <tbody>{% for med in page %}
+      <tr><td>{{ med.pk }}</td><td><strong>{{ med.name }}</strong>{% if med.strength %}<div class="muted">{{ med.strength }}</div>{% endif %}</td><td>{{ med.composition|default:"—" }}</td><td>{{ med.manufacturer }}</td><td>{{ med.pack_size|default:"—" }}</td><td>{{ med.reference_price|default_if_none:"—" }}</td>
+      {% if mode == 'admin' %}<td>{% if med.discontinued %}Discontinued{% elif med.active %}Active{% else %}Inactive{% endif %}</td>{% endif %}
+      <td><div class="row-actions">{% if mode == 'admin' %}<a href="{% url 'admin-record-edit' 'medicines' med.pk %}">Edit</a><a href="{% url 'admin-medicine-source' med.pk %}">Source</a>{% elif mode == 'add' %}<a href="{% url 'partner-inventory-add' %}?medicine={{ med.pk }}">Select medicine</a>{% elif mode == 'customer' %}<a href="{% url 'customer-medicine' med.pk %}">Find stock</a>{% else %}{{ med.pk }}{% endif %}</div></td></tr>
+    {% empty %}<tr><td colspan="8">No matching medicines.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted">Reference prices come from the supplied dataset, which may be outdated. They are not verified MRP or pharmacy selling prices.</p>
+  {% include 'includes/pager.html' %}
+</section>
+{% endblock %}

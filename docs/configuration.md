@@ -13,7 +13,12 @@ The local console development mode requires no keys and prints codes to server l
 Set EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, DEFAULT_FROM_EMAIL. The development default is console email. Email password reset is available for password accounts; partner/customer mobile sign-ins continue via OTP.
 
 ## Razorpay
-Use a Razorpay test account first. Set RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET. Configure the gateway webhook URL to the deployed /payments/razorpay/webhook/ location and enable payment.captured/payment.failed events. Checkout creates orders from trusted plan data; the client only opens the provider checkout. Captured webhook authenticity, order, currency, amount, status and payment identifier are checked before entitlement activation. Duplicate callbacks do not extend access repeatedly. Test payment and failure/cancellation manually with the provider sandbox before production. No card data is stored by Medigo. Stripe is not integrated; only Razorpay is implemented. There is no auto-renewal mandate.
+
+Run python manage.py configure_razorpay or configure_razorpay.bat on Windows. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your private .env. Use test keys first. The browser receives only the public Key ID, order reference, amount and currency. Signed browser verification and a read-only provider lookup work on localhost; webhook configuration is not required for local checkout.
+
+For a deployed site, configure HTTPS and a dedicated RAZORPAY_WEBHOOK_SECRET with the same value in the Razorpay Dashboard webhook configuration. Subscribe to payment.captured, payment.failed, payment.authorized and order.paid. Use the HTTPS /payments/razorpay/webhook/ URL. Configure automatic payment capture in the provider dashboard. The system verifies amount, currency, order, payment identifier and captured status before activating access and prevents duplicate event activation.
+
+Optional RAZORPAY_CA_BUNDLE is a path to an authorized CA bundle (or the adapter honors REQUESTS_CA_BUNDLE). TLS verification must never be disabled. See docs/razorpay.md for setup, credential checking, sandbox testing, and manual reconciliation. Do not mix production and test databases.
 
 ## Background maintenance
 REDIS_URL configures the Celery broker. The scheduled task runs hourly and sends one reminder per subscription end date at 7, 3 and 1 days, plus an expiry notification. Eligibility is calculated on each access even if the worker is unavailable. For local manual runs use python manage.py maintain_medigo.
