@@ -5,15 +5,6 @@ Medigo helps customers find nearby verified pharmacies, compare pharmacy-reporte
 
 This source archive includes a runnable local development implementation, not a deployed or independently security-certified production service. See `docs/validation.md` for the exact checks performed and known gaps.
 
-## Updating an existing Medigo installation — Razorpay popup hotfix
-If the Razorpay bank authentication window opens blank, copy the three updated source files listed in `docs/razorpay.md` to the corresponding existing folders, restart Django, and press Ctrl+F5. Keep your existing .env and database. No migration is required for the popup fix. Follow the troubleshooting section to check the response header and capture gateway failure codes.
-
-## Import the central medicine catalog
-The supplied 253,973-row CSV is included in `data/`. After applying migrations, run
-`python manage.py import_medicine_catalog` (or `import_medicines.bat` on Windows).
-For upgrades, preserve your existing database and .env. See [catalog import instructions](docs/medicine_catalog.md).
-The catalog does not create shop stock or verify medical claims.
-
 ## Quick start — Windows (recommended)
 1. Extract the ZIP; open the **Medigo** folder.
 2. Install Python 3.11 or 3.12.
